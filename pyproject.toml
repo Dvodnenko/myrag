@@ -1,5 +1,5 @@
 [project]
-name = "suggestions"
+name = "recsys"
 version = "0.1.0"
 description = "recommendation system"
 authors = [
