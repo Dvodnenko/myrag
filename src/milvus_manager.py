@@ -154,6 +154,8 @@ class MilvusManager:
                 f"({filter_expr}) and ({exclude_expr})" if filter_expr else exclude_expr
             )
 
+        self.client.load_collection(self.collection_name)
+
         results = self.client.search(
             collection_name=self.collection_name,
             data=[vec],
