@@ -1,11 +1,11 @@
 import numpy as np
 
 from .milvus_manager import MilvusManager
-from .agent import Agent
+from .agents import WHAgent
 
 
 db = MilvusManager()
-agent = Agent(db)
+agent = WHAgent(db)
 theta = np.zeros(8) + 1/(2*np.sqrt(2))
 
 while True:

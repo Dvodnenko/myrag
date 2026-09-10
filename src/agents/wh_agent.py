@@ -1,6 +1,6 @@
 import numpy as np
 
-from .milvus_manager import MilvusManager
+from ..milvus_manager import MilvusManager
 
 
 class Agent:
