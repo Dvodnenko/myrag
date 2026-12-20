@@ -3,6 +3,8 @@ import json
 import requests
 import numpy as np
 
+from .db import client
+
 
 OLLAMA = "http://localhost:11434"
 EMBED_MODEL = "nomic-embed-text"
@@ -30,6 +32,16 @@ with open("src/data/songs.json") as file:
 texts = [song_into_text(song) for song in all_songs.values()]
 
 songs_matrix = embed(texts)
+
+
+def insert(songs):
+    data = [
+        {"id": id_, "vector": songs[id_-1]}
+        for id_ in range(1, 31)
+    ]
+    client.insert("songs", data)
+
+insert(songs_matrix)
 
 
 while True:
