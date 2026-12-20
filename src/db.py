@@ -5,7 +5,5 @@ DIM = 768
 
 client = MilvusClient("songs.db")
 
-if client.has_collection("songs"):
-    client.drop_collection("songs")
-
-client.create_collection("songs", DIM)
+if not client.has_collection("songs"):
+    client.create_collection("songs", DIM)

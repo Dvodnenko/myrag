@@ -27,34 +27,40 @@ def embed(texts: list[str]):
     return np.array(r.json()["embeddings"])
 
 
-with open("src/data/songs.json") as file:
-    all_songs = json.load(file)
-texts = [song_into_text(song) for song in all_songs.values()]
-
-songs_matrix = embed(texts)
-
-
-def insert(songs):
+def insert(all_songs, songs):
     data = [
-        {"id": id_, "vector": songs[id_-1]}
+        {"id": id_, "vector": songs[id_-1],
+         "title": all_songs[f"song_0{"0" if id_ < 10 else ""}{id_}"]["title"]}
         for id_ in range(1, 31)
     ]
     client.insert("songs", data)
 
-insert(songs_matrix)
 
+def search(query: np.ndarray, k: int = 3):
+    top_k_results = client.search(
+        "songs",
+        [query],
+        limit=k,
+        output_fields=["title"]
+    )[0]
+    return [obj["title"] for obj in top_k_results]
+
+
+if not client.has_collection("songs"):
+    with open("src/data/songs.json") as file:
+        all_songs = json.load(file)
+    texts = [song_into_text(song) for song in all_songs.values()]
+
+    songs_matrix = embed(texts)
+    insert(all_songs, songs_matrix)
+
+
+client.load_collection("songs")
 
 while True:
     user_request = input("Describe a song you wanna find: ")
     embeded_request = embed([user_request])[0]
 
-    scores = songs_matrix @ embeded_request / (
-        np.linalg.norm(songs_matrix, axis=1) * np.linalg.norm(embeded_request))
-    best = np.argsort(scores)[::-1][:top_k]
-    titles = []
-    for id_ in best:
-        id_ += 1
-        str_id = id_ if id_ >= 10 else f"0{id_}"
-        song = all_songs[f"song_0{str_id}"]
-        titles.append(song["title"])
-    print(", ".join(titles), end="\n\n")
+    top_k_results = search(embeded_request, top_k)
+    print(", ".join(top_k_results))
+    print()
