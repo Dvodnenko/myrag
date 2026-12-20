@@ -46,13 +46,12 @@ def search(query: np.ndarray, k: int = 3):
     return [obj["title"] for obj in top_k_results]
 
 
-if not client.has_collection("songs"):
-    with open("src/data/songs.json") as file:
-        all_songs = json.load(file)
-    texts = [song_into_text(song) for song in all_songs.values()]
+with open("src/data/songs.json") as file:
+    all_songs = json.load(file)
+texts = [song_into_text(song) for song in all_songs.values()]
 
-    songs_matrix = embed(texts)
-    insert(all_songs, songs_matrix)
+songs_matrix = embed(texts)
+insert(all_songs, songs_matrix)
 
 
 client.load_collection("songs")
