@@ -1,14 +1,13 @@
 import json
 
-import requests
+from fastembed import TextEmbedding
 import numpy as np
 
 from .db import client
 
 
-OLLAMA = "http://localhost:11434"
-EMBED_MODEL = "nomic-embed-text"
 top_k = 3
+embedding_model = TextEmbedding()
 
 
 def song_into_text(song: dict):
@@ -21,10 +20,7 @@ description: {description}
 
 
 def embed(texts: list[str]):
-    r = requests.post(f"{OLLAMA}/api/embed", json={
-        "model": EMBED_MODEL, "input": texts
-    })
-    return np.array(r.json()["embeddings"])
+    return list(embedding_model.embed(texts))
 
 
 def insert(all_songs, songs):

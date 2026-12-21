@@ -1,7 +1,7 @@
 from pymilvus import MilvusClient
 
 
-DIM = 768
+DIM = 384
 
 client = MilvusClient("songs.db")
 
