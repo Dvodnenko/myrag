@@ -6,7 +6,7 @@ COLLECTION = "articles"
 
 milvus_client = MilvusClient("articles.db")
 
-if not milvus_client.has_collection(COLLECTION):
+def init_milvus():
     schema = milvus_client.create_schema(auto_id=False, enable_dynamic_field=True)
     schema.add_field("id", DataType.INT64, is_primary=True)
     schema.add_field("vector", DataType.FLOAT_VECTOR, dim=DIM)
@@ -20,3 +20,6 @@ if not milvus_client.has_collection(COLLECTION):
     )
 
     milvus_client.create_collection(COLLECTION, schema=schema, index_params=index_params)
+
+if not milvus_client.has_collection(COLLECTION):
+    init_milvus()
