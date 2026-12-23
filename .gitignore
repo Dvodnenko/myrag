@@ -4,3 +4,4 @@ __pycache__
 song_recs.db
 .DS_Store
 articles.db
+.env
