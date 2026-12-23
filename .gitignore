@@ -3,4 +3,4 @@ __pycache__
 .vscode/
 song_recs.db
 .DS_Store
-songs.db
+articles.db
