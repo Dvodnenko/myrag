@@ -1,6 +1,7 @@
-#### This is an implementation of ANN algorithm in a small songs recommendation system
+#### My implementation of Retrieval-Augmented Generation
 
+* All articles are pulled from [dev.to](https://dev.to/) and embeded
+* Milvus (vector database) stores all embeddings
+* After relevant info was found, it's inserted into prompt and sent to an LLM
 
-* "nomic-embed-text" embedding model turns texts with songs' descriptions into 768-dim vectors
-* MilvusDB (vector database) serves as vectors storage
-* app requests song description, embeds user's request and returns most similar ones (top k)
+Uses Approximate Nearest Neighbor (ANN) vector search to retrieve relevant context for grounded LLM generation

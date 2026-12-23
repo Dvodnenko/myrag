@@ -1,7 +1,7 @@
 [project]
-name = "recsys"
+name = "myrag"
 version = "0.1.0"
-description = "recommendation system"
+description = "rag implementation"
 authors = [
     {name = "Dvodnenko",email = "thekovalskii@gmail.com"}
 ]

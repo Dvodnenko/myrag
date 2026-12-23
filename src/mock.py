@@ -16,6 +16,7 @@ def mock_data():
             "vector": list(embed(article["text"]))[0],
             "title": article["title"],
             "url": article["url"],
+            "text": article["text"],
         })
 
     milvus_client.insert(COLLECTION, data)

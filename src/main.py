@@ -1,18 +1,21 @@
 from .mock import mock_data
 from .embeddings import embed
 from .search import search
+from .llm import ask_llm
 
 
 def main():
     # mock_data()
 
-    q = input("ask:")
+    q = "how do i find rows with certain tags in postgres?"
 
     embedded_q = list(embed(q))[0]
-    similar = search(embedded_q, k=2)
+    similar = search(embedded_q, k=1, similarity_threshold=.5)
 
-    for a in similar:
-        print("{}: {}".format(a["title"], a["url"]))
+    context = "\n\n".join(s["text"] for s in similar)
+
+    response = ask_llm(q, context)
+    print(response)
 
 
 if __name__ == "__main__":
