@@ -33,5 +33,5 @@ engine = create_engine(POSTGRES_URL)
 def init_postgres():
     with engine.begin() as conn:
         conn.execute(text(
-            "CREATE TABLE IF NOT EXISTS articles (id SERIAL PRIMARY KEY, article TEXT)"
+            "CREATE TABLE IF NOT EXISTS articles (id SERIAL PRIMARY KEY, article TEXT, url TEXT)"
         ))

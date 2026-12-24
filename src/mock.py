@@ -20,12 +20,18 @@ def mock_data():
                 "chunk_index": chunk_index,
                 "section": section,
             })
-        postgres_data.append({"id": article["id"], "article": article["text"]})
-        
+        postgres_data.append({
+            "id": article["id"],
+            "article": article["text"],
+            "url": article["url"],
+        })
 
     milvus_client.insert(COLLECTION, milvus_data)
     with engine.begin() as conn:
         conn.execute(
-            text("INSERT INTO articles (id, article) VALUES (:id, :article)"),
+            text("INSERT INTO articles (id, article, url) VALUES (:id, :article, :url)"),
             postgres_data
         )
+
+
+mock_data()
