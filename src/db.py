@@ -1,4 +1,7 @@
 from pymilvus import MilvusClient, DataType
+from sqlalchemy import create_engine, text
+
+from .config import POSTGRES_URL
 
 
 DIM = 384
@@ -7,7 +10,7 @@ COLLECTION = "articles"
 milvus_client = MilvusClient("articles.db")
 
 def init_milvus():
-    schema = milvus_client.create_schema(auto_id=False, enable_dynamic_field=True)
+    schema = milvus_client.create_schema(enable_dynamic_field=True)
     schema.add_field("id", DataType.INT64, is_primary=True)
     schema.add_field("vector", DataType.FLOAT_VECTOR, dim=DIM)
 
@@ -23,3 +26,12 @@ def init_milvus():
 
 if not milvus_client.has_collection(COLLECTION):
     init_milvus()
+
+
+engine = create_engine(POSTGRES_URL)
+
+def init_postgres():
+    with engine.begin() as conn:
+        conn.execute(text(
+            "CREATE TABLE IF NOT EXISTS articles (id SERIAL PRIMARY KEY, article TEXT)"
+        ))

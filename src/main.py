@@ -2,9 +2,12 @@ from .mock import mock_data
 from .embeddings import embed
 from .search import search
 from .llm import ask_llm
+from .db import init_postgres
 
 
 def main():
+    init_postgres()
+
     # mock_data()
 
     q = "how do i find rows with certain tags in postgres?"
