@@ -1,6 +1,6 @@
 from .articles import request_articles
-from .db import milvus_client, COLLECTION
-from .embeddings import embed
+from .db import milvus_client, COLLECTION, engine, text
+from .embeddings import embed, split
 
 
 def mock_data():
@@ -9,17 +9,23 @@ def mock_data():
     for tag in tags:
         articles += request_articles(tag, 10)
 
-    data = []
+    milvus_data = []
+    postgres_data = []
+
     for article in articles:
-        data.append({
-            "id": article["id"],
-            "vector": list(embed(article["text"]))[0],
-            "title": article["title"],
-            "url": article["url"],
-            "text": article["text"],
-        })
+        for chunk_index, section in split(article["text"]).items():
+            milvus_data.append({
+                "vector": list(embed(section))[0],
+                "article_id": article["id"],
+                "chunk_index": chunk_index,
+                "section": section,
+            })
+        postgres_data.append({"id": article["id"], "article": article["text"]})
+        
 
-    milvus_client.insert(COLLECTION, data)
-
-
-# mock_data()
+    milvus_client.insert(COLLECTION, milvus_data)
+    with engine.begin() as conn:
+        conn.execute(
+            text("INSERT INTO articles (id, article) VALUES (:id, :article)"),
+            postgres_data
+        )

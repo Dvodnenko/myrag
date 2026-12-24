@@ -8,7 +8,7 @@ from .db import init_postgres
 def main():
     init_postgres()
 
-    # mock_data()
+    mock_data()
 
     q = "how do i find rows with certain tags in postgres?"
 

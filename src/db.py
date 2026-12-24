@@ -11,7 +11,7 @@ milvus_client = MilvusClient("articles.db")
 
 def init_milvus():
     schema = milvus_client.create_schema(enable_dynamic_field=True)
-    schema.add_field("id", DataType.INT64, is_primary=True)
+    schema.add_field("id", DataType.INT64, is_primary=True, auto_id=True)
     schema.add_field("vector", DataType.FLOAT_VECTOR, dim=DIM)
 
     index_params = milvus_client.prepare_index_params()
