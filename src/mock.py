@@ -6,7 +6,8 @@ from .embeddings import embed, split
 
 
 def mock_data():
-    tags = ("rag", "sql", "python", "fastapi", "redis", "ml")
+    tags = ("rag", "sql", "python", "fastapi", "redis", "ml",
+            "git", "github", "postgres")
     articles = asyncio.run(fetch_articles(tags, 10))
 
     milvus_data = []
@@ -27,11 +28,13 @@ def mock_data():
         })
 
     milvus_client.insert(COLLECTION, milvus_data)
+    
+    stmt = text("""
+        INSERT INTO articles (id, article, url) VALUES (:id, :article, :url)
+        ON CONFLICT (id) DO UPDATE SET article = :article, url = :url;
+    """)
     with engine.begin() as conn:
-        conn.execute(
-            text("INSERT INTO articles (id, article, url) VALUES (:id, :article, :url)"),
-            postgres_data
-        )
+        conn.execute(stmt, postgres_data)
 
 
 mock_data()

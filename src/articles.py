@@ -35,12 +35,13 @@ async def fetch_articles(tags: list[str], per_page: int = 10):
         articles = [fetch_tag(client, semaphore, tag, per_page) for tag in tags]
         articles = await asyncio.gather(*articles)
 
-    result = []
+    ids = set()
     for tag in articles:
-        result += tag
+        for a in tag:
+            ids.add(a["id"])
 
     async with httpx.AsyncClient(timeout=10.0) as client:
-        full_articles = [fetch_full_article(client, semaphore, a["id"]) for a in result]
+        full_articles = [fetch_full_article(client, semaphore, id) for id in ids]
         full_articles = await asyncio.gather(*full_articles)
 
     return full_articles
