@@ -1,23 +1,46 @@
-import requests
+import asyncio
+
+import httpx
 
 
-def request_articles(tag: str, per_page: int):
-    response = requests.get(
-        "https://dev.to/api/articles",
-        params={"tag": tag, "per_page": per_page}
-    )
-    response.raise_for_status()
-    articles = response.json()
+async def fetch_tag(
+    client: httpx.AsyncClient,
+    semaphore: asyncio.Semaphore,
+    tag: str,
+    per_page: int,
+) -> list[dict]:
+    async with semaphore:
+        response = await client.get(
+            "https://dev.to/api/articles",
+            params={"tag": tag, "per_page": per_page},
+        )
+        response.raise_for_status()
+        return response.json()
 
-    for a in articles:
-        detail_resp = requests.get(f"https://dev.to/api/articles/{a["id"]}")
-        detail_resp.raise_for_status()
-        article = detail_resp.json()
+async def fetch_full_article(
+    client: httpx.AsyncClient,
+    semaphore: asyncio.Semaphore,
+    id: int,
+):
+    async with semaphore:
+        response = await client.get(f"https://dev.to/api/articles/{id}")
+        response.raise_for_status()
+        return response.json()
 
-        markdown_body = article.get("body_markdown", "")
-        if not markdown_body.strip():
-            continue
 
-        a["text"] = markdown_body
+async def fetch_articles(tags: list[str], per_page: int = 10):
+    semaphore = asyncio.Semaphore(5)
 
-    return articles
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        articles = [fetch_tag(client, semaphore, tag, per_page) for tag in tags]
+        articles = await asyncio.gather(*articles)
+
+    result = []
+    for tag in articles:
+        result += tag
+
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        full_articles = [fetch_full_article(client, semaphore, a["id"]) for a in result]
+        full_articles = await asyncio.gather(*full_articles)
+
+    return full_articles

@@ -1,19 +1,19 @@
-from .articles import request_articles
+import asyncio
+
+from .articles import fetch_articles
 from .db import milvus_client, COLLECTION, engine, text
 from .embeddings import embed, split
 
 
 def mock_data():
-    tags = ("rag", "sql", )
-    articles = []
-    for tag in tags:
-        articles += request_articles(tag, 10)
+    tags = ("rag", "sql", "python", "fastapi", "redis", "ml")
+    articles = asyncio.run(fetch_articles(tags, 10))
 
     milvus_data = []
     postgres_data = []
 
     for article in articles:
-        for chunk_index, section in split(article["text"]).items():
+        for chunk_index, section in split(article["body_markdown"]).items():
             milvus_data.append({
                 "vector": list(embed(section))[0],
                 "article_id": article["id"],
@@ -22,7 +22,7 @@ def mock_data():
             })
         postgres_data.append({
             "id": article["id"],
-            "article": article["text"],
+            "article": article["body_markdown"],
             "url": article["url"],
         })
 

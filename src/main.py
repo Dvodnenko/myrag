@@ -7,7 +7,7 @@ from .db import init_postgres
 def main():
     init_postgres()
 
-    q = "how do i test my rag?"
+    q = "what is redis?"
 
     embedded_q = list(embed(q))[0]
     similar = search(embedded_q, k=1, similarity_threshold=.5)
