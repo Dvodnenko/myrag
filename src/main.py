@@ -7,10 +7,10 @@ from .db import init_postgres
 def main():
     init_postgres()
 
-    q = "what is Postgres?"
+    q = "how can i add hybrid search to my RAG in Python?"
 
     embedded_q = list(embed(q))[0]
-    similar = search(embedded_q, k=1, similarity_threshold=.7)
+    similar = search(embedded_q, k=5, similarity_threshold=.5)
 
     context = "\n\n".join(similar[0])
 
